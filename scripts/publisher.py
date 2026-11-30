@@ -185,7 +185,7 @@ def validate_levels(news: dict[str, Any]) -> tuple[list[str], list[str]]:
         errors.append("levels must be exactly 1, 2, 3 in order")
         return errors, warnings
     expected = {
-        1: {"vocabulary": 3, "quiz": 1, "minimum": 100, "maximum": 120, "paragraph_minimum": 2, "paragraph_maximum": 3},
+        1: {"vocabulary": 3, "quiz": 1, "minimum": 1, "maximum": 120, "paragraph_minimum": 2, "paragraph_maximum": 3},
         2: {"vocabulary": 4, "quiz": 2, "minimum": 150, "maximum": 180, "paragraph_minimum": 3, "paragraph_maximum": 4},
         3: {"vocabulary": 5, "quiz": 3, "minimum": 180, "maximum": 220, "paragraph_minimum": 3, "paragraph_maximum": 4},
     }

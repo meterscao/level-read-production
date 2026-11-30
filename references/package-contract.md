@@ -4,7 +4,7 @@
 
 - Title: aim for 6–8 words; never exceed 10, but prefer a compelling, clear fact over a word-count target. Lead with the most interesting verified part of the core event: an unusual action, vivid change, surprising contrast, meaningful scale, consequence, or human stake. State what happened in familiar ESL words. Keep a mechanism or approximate measurement when its combination with the event is the reason a reader would open the story; move only genuinely secondary details to the summary. Accuracy and intelligibility are hard gates, never excuses for clickbait or an empty teaser.
 - Summary: one compact sentence of 2–15 words. It must extend the title with the key fact, rather than repeat it or become a second lead paragraph.
-- Level 1: 100–120 words in 2–3 short paragraphs, 3 vocabulary items, 1 quiz.
+- Level 1: up to 120 words in 2–3 short paragraphs, 3 vocabulary items, 1 quiz.
 - Level 2: 150–180 words in 3–4 paragraphs, 4 vocabulary items, 2 quizzes.
 - Level 3: 180–220 words in 3–4 paragraphs, 5 vocabulary items, 3 quizzes.
 
@@ -21,6 +21,14 @@ Check the difficulty of quiz questions, options, and vocabulary explanations sep
 Separate paragraphs with one blank line (`\n\n`). A level must never be delivered as one unbroken block of text.
 
 Each vocabulary item is one word, appears verbatim in its level content, and has an English learner-facing explanation. Each quiz contains exactly three distinct, complete, standalone `options` and an `answer` string of `"1"`, `"2"`, or `"3"`. The correct option may paraphrase the reading in level-appropriate language. Its meaning must be directly and unambiguously supported by the current level alone, factually correct, and easy to identify after one careful read. The other two options should be simple plausible misunderstandings, not traps based on tiny wording differences or facts from another level. Across the six quizzes, answer positions are randomized after generation: every position is used, no position is used more than three times, and no three consecutive answers match. Reordering must preserve the correct option text.
+
+## Level 1 drafting and revision
+
+From the source, choose the main point an A1–A2 reader should be able to tell a friend after one reading. It may be an event, a change, or an answer to the headline’s question. Build two or three short paragraphs around it, using up to 120 words. A complete story can be under 100. Use familiar words, clear subjects and mostly short sentences. Give the context a first-time reader needs to follow the story.
+
+Keep a detail when it explains the main point, gives a meaningful sense of scale, or prevents a likely misunderstanding. For a comparison, make clear what is being compared. For a plan, an estimate or a reported claim, keep the essential limit next to the fact. Add a reason only when the source supports it. Leave secondary figures and side stories for higher levels.
+
+Before handing it over, read the body without the headline, summary or other levels. Retell the news in one plain sentence and check it against the source. If the retelling is vague, restore the specific event or relationship. If it overstates the source, restore the qualification. Try removing each doubtful sentence, especially the last one. Cut it if the reading is equally clear, accurate and easy to follow. Keep simple parallel wording when it helps a beginner compare two different facts. Stop when the story is complete. After any cut, check that the vocabulary and the answer to the Level 1 quiz still have support in the final body.
 
 ## Editorial quality
 
@@ -66,8 +74,6 @@ Examples of direct headlines (illustrative only; check each against its own sour
 Use the short summary to add one important fact that did not fit in the headline.
 
 Keep the fact, its limits, and the lesson distinct. When a headline compares two things under different conditions, say what the number shows and what it does *not* establish at every level. Do not let a catchy headline turn a qualified claim into an unconditional one.
-
-Make Level 1 genuinely accessible: prefer common words and short sentences, explain any necessary technical term in context, and reserve abstract analysis for higher levels. Progress from the concrete event in Level 1 to comparison and interpretation in Levels 2 and 3.
 
 Questions should test the story's central learning point rather than only a memorable number. If a qualification or caveat is the main lesson, Level 1's single question can test that caveat by itself in simple language. Use two reasonable alternatives drawn from likely misunderstandings, but do not make the reader solve a subtle logic puzzle. Each option must read as a complete answer to the question by itself; avoid fragments beginning with words such as “and” or “because” that depend on hidden surrounding text.
 
