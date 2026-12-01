@@ -27,9 +27,11 @@ Read [source handling](references/source-research.md). If asked to rewrite suppl
 
 Keep a title explicitly chosen by the user verbatim. Otherwise use the headline process in [package contract](references/package-contract.md): identify the concrete hook, compare three distinct angles, and choose a clear, faithful learner-facing title. A question is appropriate when the reading answers that question; do not turn a qualified trend into a universal claim.
 
+When writing or revising a Level 1 reading, use the [Level 1 drafting and revision prompt](references/package-contract.md#level-1-drafting-and-revision) before quiz review.
+
 ## Produce a new story
 
-1. Record the source basis, dates, attribution and limits. Save the three-level object as `news-complete.json` using [package contract](references/package-contract.md): Level 1 A1–A2, 100–120 words/3 vocabulary/1 quiz; Level 2 B1–B2, 150–180/4/2; Level 3 C1–C2, 180–220/5/3. Preserve paragraphs and material caveats at every level. Use Codex for text generation.
+1. Record the source basis, dates, attribution and limits. Save the three-level object as `news-complete.json` using [package contract](references/package-contract.md): Level 1 A1–A2, 100–120 words (aim for 110)/3 vocabulary/1 quiz; Level 2 B1–B2, 150–180/4/2; Level 3 C1–C2, 180–220/5/3. Preserve paragraphs and material caveats at every level. Use Codex for text generation.
 2. Generate `blind-quiz.json` with `review-sheet`. Answer each question from its own reading, recording exact option text, evidence and reasons for rejecting the alternatives in `editorial-review.json`. Do not derive decisions from answer indices or claim a blind review that was not performed. Source verification and quiz correctness are separate checks.
 3. Run `validate` locally before any billable step. It checks a copy in memory, including the quiz normalization used by `produce`; it does not modify input files. Provide the review when ready. Validation without a review is not editorial approval.
 4. Read [cover direction](references/cover-direction.md). Plan the subject/reference, visible relationship, palette and negative space; use the image tool. Inspect the image and export the approved 1500 × 900 sRGB PNG. A supplied reference anchors the subject; a simplified or symbolic cover follows the user's direction and must not be described as documentary evidence.

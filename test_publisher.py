@@ -13,13 +13,14 @@ publisher = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(publisher)
 
 
-def make_level(number, quiz_count):
+def make_level(number, quiz_count, target_words=None):
     vocabulary = [{"word": f"word{chr(97 + number)}{chr(97 + index)}", "explanation": "A useful word"} for index in range(number + 2)]
     quiz = [
         {"question": f"Question {number}-{index}", "options": [f"answer{number}{index}", f"wrong{number}{index}a", f"wrong{number}{index}b"], "answer": "1"}
         for index in range(quiz_count)
     ]
-    target_words = {1: 110, 2: 160, 3: 200}[number]
+    if target_words is None:
+        target_words = {1: 110, 2: 160, 3: 200}[number]
     words = [item["word"] for item in vocabulary] + [item["options"][0] for item in quiz]
     words.extend(["simple"] * (target_words - len(words)))
     paragraph_count = {1: 2, 2: 3, 3: 3}[number]
@@ -162,11 +163,52 @@ class PublisherTests(unittest.TestCase):
         news = make_news()
         news["title"] = "This Title Is Far Too Long For A Single News Card Today"
         news["summary"] = "The same title is repeated without adding anything new at all."
-        news["levels"][0]["content"] = "answer10"
+        news["levels"][0]["content"] = " ".join(["word"] * 141)
         errors, _ = publisher.validate_levels(news)
         self.assertTrue(any("title must be at most 10 words" in error for error in errors))
         self.assertTrue(any("level 1 word count" in error for error in errors))
         self.assertTrue(any("level 1 must contain 2-3 paragraphs" in error for error in errors))
+
+    def test_word_limits_across_levels(self):
+        cases = {
+            1: [(99, False), (100, True), (110, True), (119, True), (120, True), (121, False)],
+            2: [(149, False), (150, True), (180, True), (181, False)],
+            3: [(179, False), (180, True), (220, True), (221, False)],
+        }
+        for level, boundaries in cases.items():
+            for count, allowed in boundaries:
+                with self.subTest(level=level, count=count):
+                    news = make_news()
+                    news["levels"][level - 1] = make_level(level, level, count)
+                    errors, _ = publisher.validate_levels(publisher.normalize_quizzes(news))
+                    if allowed:
+                        self.assertEqual(errors, [])
+                    else:
+                        self.assertEqual(len(errors), 1)
+                        self.assertIn(f"level {level} word count {count}", errors[0])
+
+    def test_historical_length_requires_packaged_media_and_unchanged_archived_text(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            package_path = root / "news-package.json"
+            news = make_news()
+            self.assertFalse(publisher.uses_previous_reading_length(news, package_path))
+            news.update(titleid="story", cover="https://test/cover", date=1)
+            for level in news["levels"]:
+                level["audio"] = "https://test/audio"
+            self.assertTrue(publisher.uses_previous_reading_length(news, package_path))
+            news["date"] = 1893456000000  # A package dated after the range changed.
+            self.assertFalse(publisher.uses_previous_reading_length(news, package_path))
+            (root / "news-complete.json").write_text(json.dumps(news))
+            self.assertTrue(publisher.uses_previous_reading_length(news, package_path))
+            news["levels"][0]["content"] = "Changed."
+            self.assertFalse(publisher.uses_previous_reading_length(news, package_path))
+
+    def test_empty_level_one_reading_is_rejected(self):
+        news = make_news()
+        news["levels"][0]["content"] = "\n\n"
+        errors, _ = publisher.validate_levels(news)
+        self.assertIn("level 1 content is required", errors)
 
     def test_validator_allows_paraphrased_quiz_answer(self):
         news = make_news()
