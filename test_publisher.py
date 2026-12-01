@@ -20,7 +20,7 @@ def make_level(number, quiz_count, target_words=None):
         for index in range(quiz_count)
     ]
     if target_words is None:
-        target_words = {1: 125, 2: 160, 3: 200}[number]
+        target_words = {1: 110, 2: 160, 3: 200}[number]
     words = [item["word"] for item in vocabulary] + [item["options"][0] for item in quiz]
     words.extend(["simple"] * (target_words - len(words)))
     paragraph_count = {1: 2, 2: 3, 3: 3}[number]
@@ -171,7 +171,7 @@ class PublisherTests(unittest.TestCase):
 
     def test_word_limits_across_levels(self):
         cases = {
-            1: [(56, False), (119, False), (120, True), (140, True), (141, False)],
+            1: [(99, False), (100, True), (110, True), (119, True), (120, True), (121, False)],
             2: [(149, False), (150, True), (180, True), (181, False)],
             3: [(179, False), (180, True), (220, True), (221, False)],
         }
