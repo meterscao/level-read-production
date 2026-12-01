@@ -165,7 +165,27 @@ def story_output_directory(publication_date: dt.date, titleid: str) -> Path:
     return OUTPUT_ROOT.expanduser() / f"{publication_date.isoformat()}-{titleid}"
 
 
-def validate_levels(news: dict[str, Any]) -> tuple[list[str], list[str]]:
+def uses_previous_reading_length(package: dict[str, Any], package_path: Path) -> bool:
+    """Keep completed archives readable, including older portable media packages."""
+    if not package.get("titleid") or not is_url(package.get("cover")):
+        return False
+    levels = package.get("levels")
+    if not isinstance(levels, list) or len(levels) != 3 or not all(
+        isinstance(level, dict) and is_url(level.get("audio")) for level in levels
+    ):
+        return False
+    source = package_path.with_name("news-complete.json")
+    if source != package_path and source.is_file():
+        archived = json.loads(source.read_text("utf-8"))
+        return [level.get("content") for level in archived.get("levels", [])] == [
+            level.get("content") for level in levels
+        ]
+    date_ms = package.get("date")
+    cutover_ms = dt.datetime(2026, 12, 1, tzinfo=dt.timezone.utc).timestamp() * 1000
+    return isinstance(date_ms, (int, float)) and 0 < date_ms < cutover_ms
+
+
+def validate_levels(news: dict[str, Any], *, allow_previous_length: bool = False) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
     levels = news.get("levels")
@@ -185,7 +205,7 @@ def validate_levels(news: dict[str, Any]) -> tuple[list[str], list[str]]:
         errors.append("levels must be exactly 1, 2, 3 in order")
         return errors, warnings
     expected = {
-        1: {"vocabulary": 3, "quiz": 1, "minimum": 1, "maximum": 120, "paragraph_minimum": 2, "paragraph_maximum": 3},
+        1: {"vocabulary": 3, "quiz": 1, "minimum": 1 if allow_previous_length else 120, "maximum": 140, "paragraph_minimum": 2, "paragraph_maximum": 3},
         2: {"vocabulary": 4, "quiz": 2, "minimum": 150, "maximum": 180, "paragraph_minimum": 3, "paragraph_maximum": 4},
         3: {"vocabulary": 5, "quiz": 3, "minimum": 180, "maximum": 220, "paragraph_minimum": 3, "paragraph_maximum": 4},
     }
@@ -453,7 +473,7 @@ def cmd_validate(args: argparse.Namespace) -> int:
     """Validate local artifacts without loading credentials, modifying files or using services."""
     news = json.loads(Path(args.input).read_text("utf-8"))
     normalized = normalize_quizzes(json.loads(json.dumps(news)))
-    errors, warnings = validate_levels(normalized)
+    errors, warnings = validate_levels(normalized, allow_previous_length=uses_previous_reading_length(news, Path(args.input)))
     review_path = getattr(args, "editorial_review", None)
     review_status = "not_provided"
     if review_path:
@@ -509,7 +529,7 @@ def cmd_review_sheet(args: argparse.Namespace) -> int:
 def cmd_review_check(args: argparse.Namespace) -> int:
     news = json.loads(Path(args.input).read_text("utf-8"))
     review = json.loads(Path(args.editorial_review).read_text("utf-8"))
-    errors, _ = validate_levels(news)
+    errors, _ = validate_levels(news, allow_previous_length=uses_previous_reading_length(news, Path(args.input)))
     errors.extend(validate_editorial_review(news, review))
     if errors:
         raise RuntimeError("Editorial review failed: " + "; ".join(errors))
@@ -526,7 +546,7 @@ def cmd_translation_fingerprint(args: argparse.Namespace) -> int:
 def cmd_produce(args: argparse.Namespace) -> int:
     levels = json.loads(Path(args.levels).read_text("utf-8"))
     levels = normalize_quizzes(levels)
-    errors, warnings = validate_levels(levels)
+    errors, warnings = validate_levels(levels, allow_previous_length=getattr(args, "resume", False))
     review = json.loads(Path(args.editorial_review).read_text("utf-8"))
     errors.extend(validate_editorial_review(levels, review))
     if errors:
@@ -657,7 +677,7 @@ def cmd_inspect(args: argparse.Namespace) -> int:
     """Read-only PG lookup by titleid; compare the current package and translations."""
     package = json.loads(Path(args.input).read_text("utf-8"))
     review = json.loads(Path(args.editorial_review).read_text("utf-8"))
-    errors, _ = validate_levels(package)
+    errors, _ = validate_levels(package, allow_previous_length=True)  # Read-only historical inspection.
     errors.extend(validate_editorial_review(package, review))
     if errors:
         raise RuntimeError("News package failed validation: " + "; ".join(errors))
@@ -689,7 +709,10 @@ def ingest_archive(args: argparse.Namespace, package_path: Path) -> int:
     package = json.loads(package_path.read_text("utf-8"))
     if package.get("public") is not False:
         raise RuntimeError("Refusing to ingest a package unless public is false")
-    errors, warnings = validate_levels(package)
+    receipt_path = package_path.with_name("ingest-result.json")
+    errors, warnings = validate_levels(package, allow_previous_length=(
+        receipt_path.is_file() or uses_previous_reading_length(package, package_path)
+    ))
     review = json.loads(Path(args.editorial_review).read_text("utf-8"))
     errors.extend(validate_editorial_review(package, review))
     if errors:
@@ -699,7 +722,6 @@ def ingest_archive(args: argparse.Namespace, package_path: Path) -> int:
     if any(not item.get("audio", "").startswith(("http://", "https://")) for item in package["levels"]):
         raise RuntimeError("News package needs uploaded audio URLs for all levels")
     directory = package_path.parent
-    receipt_path = directory / "ingest-result.json"
     previous = None
     translation_languages = list(TITLE_TRANSLATION_LANGUAGES)
     legacy_languages = list(LEGACY_TRANSLATION_LANGUAGES)

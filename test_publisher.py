@@ -20,7 +20,7 @@ def make_level(number, quiz_count, target_words=None):
         for index in range(quiz_count)
     ]
     if target_words is None:
-        target_words = {1: 110, 2: 160, 3: 200}[number]
+        target_words = {1: 125, 2: 160, 3: 200}[number]
     words = [item["word"] for item in vocabulary] + [item["options"][0] for item in quiz]
     words.extend(["simple"] * (target_words - len(words)))
     paragraph_count = {1: 2, 2: 3, 3: 3}[number]
@@ -163,7 +163,7 @@ class PublisherTests(unittest.TestCase):
         news = make_news()
         news["title"] = "This Title Is Far Too Long For A Single News Card Today"
         news["summary"] = "The same title is repeated without adding anything new at all."
-        news["levels"][0]["content"] = " ".join(["word"] * 121)
+        news["levels"][0]["content"] = " ".join(["word"] * 141)
         errors, _ = publisher.validate_levels(news)
         self.assertTrue(any("title must be at most 10 words" in error for error in errors))
         self.assertTrue(any("level 1 word count" in error for error in errors))
@@ -171,7 +171,7 @@ class PublisherTests(unittest.TestCase):
 
     def test_word_limits_across_levels(self):
         cases = {
-            1: [(56, True), (99, True), (100, True), (120, True), (121, False)],
+            1: [(56, False), (119, False), (120, True), (140, True), (141, False)],
             2: [(149, False), (150, True), (180, True), (181, False)],
             3: [(179, False), (180, True), (220, True), (221, False)],
         }
@@ -186,6 +186,23 @@ class PublisherTests(unittest.TestCase):
                     else:
                         self.assertEqual(len(errors), 1)
                         self.assertIn(f"level {level} word count {count}", errors[0])
+
+    def test_historical_length_requires_packaged_media_and_unchanged_archived_text(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            package_path = root / "news-package.json"
+            news = make_news()
+            self.assertFalse(publisher.uses_previous_reading_length(news, package_path))
+            news.update(titleid="story", cover="https://test/cover", date=1)
+            for level in news["levels"]:
+                level["audio"] = "https://test/audio"
+            self.assertTrue(publisher.uses_previous_reading_length(news, package_path))
+            news["date"] = 1893456000000  # A package dated after the range changed.
+            self.assertFalse(publisher.uses_previous_reading_length(news, package_path))
+            (root / "news-complete.json").write_text(json.dumps(news))
+            self.assertTrue(publisher.uses_previous_reading_length(news, package_path))
+            news["levels"][0]["content"] = "Changed."
+            self.assertFalse(publisher.uses_previous_reading_length(news, package_path))
 
     def test_empty_level_one_reading_is_rejected(self):
         news = make_news()

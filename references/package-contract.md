@@ -4,7 +4,7 @@
 
 - Title: aim for 6–8 words; never exceed 10, but prefer a compelling, clear fact over a word-count target. Lead with the most interesting verified part of the core event: an unusual action, vivid change, surprising contrast, meaningful scale, consequence, or human stake. State what happened in familiar ESL words. Keep a mechanism or approximate measurement when its combination with the event is the reason a reader would open the story; move only genuinely secondary details to the summary. Accuracy and intelligibility are hard gates, never excuses for clickbait or an empty teaser.
 - Summary: one compact sentence of 2–15 words. It must extend the title with the key fact, rather than repeat it or become a second lead paragraph.
-- Level 1: up to 120 words in 2–3 short paragraphs, 3 vocabulary items, 1 quiz.
+- Level 1: 120–140 words in 2–3 short paragraphs, 3 vocabulary items, 1 quiz.
 - Level 2: 150–180 words in 3–4 paragraphs, 4 vocabulary items, 2 quizzes.
 - Level 3: 180–220 words in 3–4 paragraphs, 5 vocabulary items, 3 quizzes.
 
@@ -24,11 +24,11 @@ Each vocabulary item is one word, appears verbatim in its level content, and has
 
 ## Level 1 drafting and revision
 
-From the source, choose the main point an A1–A2 reader should be able to tell a friend after one reading. It may be an event, a change, or an answer to the headline’s question. Build two or three short paragraphs around it, using up to 120 words. A complete story can be under 100. Use familiar words, clear subjects and mostly short sentences. Give the context a first-time reader needs to follow the story.
+From the source, choose the main point an A1–A2 reader should be able to tell a friend after one reading. It may be an event, a change, or an answer to the headline’s question. Build two or three short paragraphs around it, using 120–140 words. Aim near 120 when the event is straightforward. Use familiar words, clear subjects and mostly short sentences. Give the context a first-time reader needs to follow the story.
 
 Keep a detail when it explains the main point, gives a meaningful sense of scale, or prevents a likely misunderstanding. For a comparison, make clear what is being compared. For a plan, an estimate or a reported claim, keep the essential limit next to the fact. Add a reason only when the source supports it. Leave secondary figures and side stories for higher levels.
 
-Before handing it over, read the body without the headline, summary or other levels. Retell the news in one plain sentence and check it against the source. If the retelling is vague, restore the specific event or relationship. If it overstates the source, restore the qualification. Try removing each doubtful sentence, especially the last one. Cut it if the reading is equally clear, accurate and easy to follow. Keep simple parallel wording when it helps a beginner compare two different facts. Stop when the story is complete. After any cut, check that the vocabulary and the answer to the Level 1 quiz still have support in the final body.
+Before handing it over, read the body without the headline, summary or other levels. Retell the news in one plain sentence and check it against the source. If the retelling is vague, restore the specific event or relationship. If it overstates the source, restore the qualification. Try removing each doubtful sentence, especially the last one. Cut it if the reading is equally clear, accurate and easy to follow. Keep simple parallel wording when it helps a beginner compare two different facts. If the draft is short, return to the source for a concrete step, a useful comparison, or a little background that helps explain the same event. If the source is too thin, obtain more support within the agreed source mode or flag the gap. Repeated conclusions and unrelated details do not earn their place. After any cut, check that the vocabulary and the answer to the Level 1 quiz still have support in the final body.
 
 ## Editorial quality
 
