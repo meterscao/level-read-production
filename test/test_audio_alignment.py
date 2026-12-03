@@ -151,7 +151,9 @@ class PublisherTests(unittest.TestCase):
         # A real, already-reviewed source validates the production boundary.
         source=Path(__file__).parent/'fixtures/audio-alignment'
         levels=root/'levels.json';review=root/'review.json';cover=root/'cover.png'
-        levels.write_bytes((source/'news-complete.json').read_bytes())
+        draft = json.loads((source / 'news-complete.json').read_text())
+        draft['category'] = 'culture'
+        levels.write_text(json.dumps(draft))
         review.write_bytes((source/'editorial-review.json').read_bytes())
         cover.write_bytes(b'local-test-cover')
         return argparse.Namespace(levels=str(levels),editorial_review=str(review),cover=str(cover),original_url='manual-input:local-test',

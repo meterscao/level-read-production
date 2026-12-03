@@ -37,6 +37,10 @@ TITLE_TRANSLATION_PROVIDER = "codex"
 TITLE_TRANSLATION_VERSION = "v1"
 TITLE_TRANSLATION_LANGUAGES = ("zh-CN", "zh-TW", "ja", "ru", "es", "pt-BR")
 LEGACY_TRANSLATION_LANGUAGES = ("zh-CN", "zh-TW", "ja", "ko", "es", "pt-BR")
+NEWS_CATEGORIES = (
+    "technology", "nature", "health", "business", "society",
+    "culture", "travel", "lifestyle", "sports",
+)
 
 
 def compact_json(value: Any) -> str:
@@ -185,9 +189,13 @@ def uses_previous_reading_length(package: dict[str, Any], package_path: Path) ->
     return isinstance(date_ms, (int, float)) and 0 < date_ms < cutover_ms
 
 
-def validate_levels(news: dict[str, Any], *, allow_previous_length: bool = False) -> tuple[list[str], list[str]]:
+def validate_levels(
+    news: dict[str, Any], *, allow_previous_length: bool = False, require_category: bool = False
+) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
+    if (require_category or "category" in news) and news.get("category") not in NEWS_CATEGORIES:
+        errors.append("category must be one of: " + ", ".join(NEWS_CATEGORIES))
     levels = news.get("levels")
     title = news.get("title")
     summary = news.get("summary")
@@ -473,7 +481,11 @@ def cmd_validate(args: argparse.Namespace) -> int:
     """Validate local artifacts without loading credentials, modifying files or using services."""
     news = json.loads(Path(args.input).read_text("utf-8"))
     normalized = normalize_quizzes(json.loads(json.dumps(news)))
-    errors, warnings = validate_levels(normalized, allow_previous_length=uses_previous_reading_length(news, Path(args.input)))
+    errors, warnings = validate_levels(
+        normalized,
+        allow_previous_length=uses_previous_reading_length(news, Path(args.input)),
+        require_category=getattr(args, "require_category", False),
+    )
     review_path = getattr(args, "editorial_review", None)
     review_status = "not_provided"
     if review_path:
@@ -546,7 +558,8 @@ def cmd_translation_fingerprint(args: argparse.Namespace) -> int:
 def cmd_produce(args: argparse.Namespace) -> int:
     levels = json.loads(Path(args.levels).read_text("utf-8"))
     levels = normalize_quizzes(levels)
-    errors, warnings = validate_levels(levels, allow_previous_length=getattr(args, "resume", False))
+    resume = getattr(args, "resume", False)
+    errors, warnings = validate_levels(levels, allow_previous_length=resume, require_category=not resume)
     review = json.loads(Path(args.editorial_review).read_text("utf-8"))
     errors.extend(validate_editorial_review(levels, review))
     if errors:
@@ -569,7 +582,6 @@ def cmd_produce(args: argparse.Namespace) -> int:
         if receipt.get("success") is True:
             raise RuntimeError("This package has already been ingested; use the separate existing-news timing migration")
         raise RuntimeError("This package has an existing PG ingest attempt; preserve its exact files and retry ingest or inspect, never produce --resume")
-    resume = getattr(args, "resume", False)
     input_fingerprint = production_input_fingerprint(levels, cover)
     fingerprint_path = output / "production-input.json"
     if resume:
@@ -647,6 +659,8 @@ def cmd_produce(args: argparse.Namespace) -> int:
         raise
     audios, timings = uploaded["audios"], uploaded["timings"]
     package = {"titleid": titleid, "title": levels["title"], "summary": levels["summary"], "levels": [{**level, "audio": audios[str(level["level"])], "audioTiming": timings[str(level["level"])]} for level in levels["levels"]], "cover": cover_url, "date": int(dt.datetime.combine(publication_date, dt.time.min, tzinfo=dt.timezone.utc).timestamp() * 1000), "originalUrl": args.original_url, "public": False, "readCount": 0}
+    if "category" in levels:
+        package["category"] = levels["category"]
     write_json(output / "cover-upload.json", {"url": cover_url})
     write_json(output / "audio-metadata.json", {"schemaVersion": 2, "timingRequired": True, "titleid": titleid, "audios": audios, "timings": timings})
     write_json(output / "news-package.json", package)
@@ -810,6 +824,7 @@ def main() -> int:
     align_audio.add_argument("--alignment-model-dir")
     validate = commands.add_parser("validate", help="Validate local artifacts without services or file changes")
     validate.add_argument("--input", required=True)
+    validate.add_argument("--require-category", action="store_true", help="Require a topic code when checking a new draft")
     validate.add_argument("--editorial-review")
     validate.add_argument("--title-translations")
     validate.add_argument("--body-translations")

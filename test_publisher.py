@@ -37,6 +37,7 @@ def make_news():
     return {
         "title": "A Useful Story",
         "summary": "A short learner summary explains the key event clearly.",
+        "category": "nature",
         "levels": [make_level(1, 1), make_level(2, 2), make_level(3, 3)],
     }
 
@@ -319,6 +320,24 @@ class PublisherTests(unittest.TestCase):
         result = publisher.story_output_directory(publisher.dt.date(2026, 8, 23), "useful-story")
         self.assertEqual(result, Path("/tmp/level-read-output/2026-08-23-useful-story"))
 
+    def test_new_draft_and_production_require_one_supported_category(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            draft = root / "news-complete.json"
+            args = SimpleNamespace(input=str(draft), levels=str(draft), require_category=True)
+            with patch.object(publisher, "load_config") as config, contextlib.redirect_stdout(io.StringIO()):
+                for invalid_fields in ({}, {"category": None}, {"category": "other"}, {"category": ["nature", "health"]}):
+                    with self.subTest(fields=invalid_fields):
+                        news = make_news()
+                        del news["category"]
+                        news.update(invalid_fields)
+                        draft.write_text(json.dumps(news), "utf-8")
+                        args.editorial_review = str(write_review(root, news))
+                        self.assertEqual(publisher.cmd_validate(args), 1)
+                        with self.assertRaisesRegex(RuntimeError, "category must be one of"):
+                            publisher.cmd_produce(args)
+                config.assert_not_called()
+
     def test_produce_archives_cover_and_outputs_in_one_story_directory(self):
         news = make_news()
         with tempfile.TemporaryDirectory() as temporary:
@@ -344,9 +363,12 @@ class PublisherTests(unittest.TestCase):
             output = root / "archive" / "2026-08-23-a-useful-story"
             self.assertEqual((output / "cover.png").read_bytes(), b"png")
             self.assertEqual((output / "a-useful-story-level-1.mp3").read_bytes(), b"audio")
-            self.assertTrue((output / "news-package.json").is_file())
+            draft = json.loads((output / "news-complete.json").read_text("utf-8"))
+            package = json.loads((output / "news-package.json").read_text("utf-8"))
+            self.assertEqual(draft["category"], news["category"])
+            self.assertEqual(package["category"], news["category"])
             self.assertTrue((output / "qa.json").is_file())
-            self.assertEqual(publisher.validate_editorial_review(json.loads((output / "news-package.json").read_text("utf-8")), json.loads((output / "editorial-review.json").read_text("utf-8"))), [])
+            self.assertEqual(publisher.validate_editorial_review(package, json.loads((output / "editorial-review.json").read_text("utf-8"))), [])
             self.assertEqual(json.loads((output / "production-state.json").read_text("utf-8"))["stage"], "complete")
 
     def test_cover_upload_failure_is_recorded_after_local_audio_generation(self):
@@ -407,6 +429,15 @@ class PublisherTests(unittest.TestCase):
             args.resume = True
             self.assertEqual(publisher.cmd_produce(args), 0)
 
+            # A pre-category archive can reuse its original fingerprint and assets.
+            del news["category"]
+            levels_path.write_text(json.dumps(news), "utf-8")
+            output = root / "archive" / "2026-08-23-a-useful-story"
+            fingerprint = publisher.production_input_fingerprint(news, cover_path)
+            (output / "production-input.json").write_text(json.dumps({"fingerprint": fingerprint}), "utf-8")
+            self.assertEqual(publisher.cmd_produce(args), 0)
+            self.assertNotIn("category", json.loads((output / "news-package.json").read_text("utf-8")))
+
 
 
     def test_validate_is_local_read_only_with_complete_review_and_translations(self):
@@ -452,7 +483,7 @@ class PublisherTests(unittest.TestCase):
             self.assertNotEqual(original, publisher.production_input_fingerprint(news, cover))
 
     def test_resume_rejects_changed_content_or_cover_before_mutating_archive(self):
-        for change in ("reading", "cover"):
+        for change in ("reading", "cover", "category"):
             with self.subTest(change=change), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
                 news = make_news()
@@ -470,8 +501,11 @@ class PublisherTests(unittest.TestCase):
                     news["levels"][0]["content"] = news["levels"][0]["content"].replace("simple", "clear", 1)
                     levels.write_text(json.dumps(news))
                     review = write_review(root, news)
-                else:
+                elif change == "cover":
                     cover.write_bytes(b"new image")
+                else:
+                    news["category"] = "health"
+                    levels.write_text(json.dumps(news))
                 args = SimpleNamespace(levels=str(levels), editorial_review=str(review), cover=str(cover), original_url="https://example.test", date="2026-08-23", output=str(archive), titleid=None, resume=True)
                 with patch.object(publisher, "load_config", return_value={}), patch.object(publisher, "generate_audio", side_effect=AssertionError("no audio")), patch.object(publisher, "cos_upload", side_effect=AssertionError("no uploads")):
                     with self.assertRaisesRegex(RuntimeError, "Resume inputs changed"):
