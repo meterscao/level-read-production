@@ -3,7 +3,7 @@ import test from'node:test';import assert from'node:assert/strict';import{create
 const require=createRequire(import.meta.url),{Pool}=require('pg'),{createPrimaryDatabase,ingest,inspectStory}=require(process.env.LEVELREAD_TEST_RUNTIME || '../scripts/pg-primary-runtime.cjs');const socket=process.env.PG_PRIMARY_TEST_SOCKET;
 test('production ingest commits all thirteen records once on real PostgreSQL',{skip:!socket},async t=>{
  const pool=new Pool({host:socket,port:55449,database:'pg_primary_test',max:6});await pool.query(readFileSync(new URL('./primary-schema.sql',import.meta.url),'utf8'));const db=createPrimaryDatabase(pool)
- const languages=['zh-CN','zh-TW','ja','ru','es','pt-BR'];const request={action:'ingest',package:{titleid:'atomic-fixture',title:'Fixture',cover:'https://example.test/cover.png',originalUrl:'https://example.test/story',summary:'Unpublished fixture',public:false,readCount:0,date:1,levels:[]},titleTranslations:languages.map(languageCode=>({languageCode,title:'Translated'})),bodyTranslations:languages.map(languageCode=>({languageCode,title:'Translated',summary:'Fixture',levels:[]}))}
+ const languages=['zh-CN','zh-TW','ja','ru','es','pt-BR'];const request={action:'ingest',package:{titleid:'atomic-fixture',title:'Fixture',cover:'https://example.test/cover.png',originalUrl:'https://example.test/story',summary:'Unpublished fixture',category:'nature',public:false,readCount:0,date:1,levels:[]},titleTranslations:languages.map(languageCode=>({languageCode,title:'Translated'})),bodyTranslations:languages.map(languageCode=>({languageCode,title:'Translated',summary:'Fixture',levels:[]}))}
  try{
  await t.test('late translation failure rolls back news and all earlier translations',async()=>{
   await pool.query("CREATE FUNCTION fail_translation() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.language_code='pt-BR' THEN RAISE EXCEPTION 'fixture_failure'; END IF; RETURN NEW; END $$; CREATE TRIGGER fixture_failure BEFORE INSERT ON public.enli_news_translation FOR EACH ROW EXECUTE FUNCTION fail_translation()")
@@ -14,6 +14,9 @@ test('production ingest commits all thirteen records once on real PostgreSQL',{s
   const results=await Promise.all(Array.from({length:4},()=>ingest(db,request)));assert.equal(results.filter(r=>r.reused).length,3)
   assert.equal((await db.collection('enil_news').count()).total,1);assert.equal((await db.collection('enli_news_title_translation').where({status:'READY'}).count()).total,6);assert.equal((await db.collection('enli_news_translation').count()).total,6)
   const news=(await db.collection('enil_news').get()).data[0];assert.equal(news.public,false)
+  assert.equal(news.category, 'nature')
+  const { rows: stored } = await pool.query("SELECT source_document->>'category' AS category FROM public.enil_news WHERE _id=$1", [news._id])
+  assert.equal(stored[0].category, 'nature')
   for (const collection of ['enli_news_title_translation', 'enli_news_translation']) {
    const rows = (await db.collection(collection).get()).data
    assert.deepEqual(rows.map(row => row.languageCode).sort(), [...languages].sort())

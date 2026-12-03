@@ -18,7 +18,7 @@ node test_pg_runtime.cjs
 node test-pg-inspect.cjs scripts/pg-primary-runtime.cjs
 ```
 
-Use `python3 scripts/publisher.py validate --input news-package.json` for offline structural checks; supply the review and translation paths for complete artifact checks. This command does not load credentials or modify files.
+Use `python3 scripts/publisher.py validate --input news-complete.json --require-category` for new drafts. Each draft carries one [news category](references/package-contract.md#news-category) through to the final package. Use `python3 scripts/publisher.py validate --input news-package.json` for offline structural checks on archived packages; supply the review and translation paths for complete artifact checks. This command does not load credentials or modify files.
 
 See [SKILL.md](SKILL.md) for workflow routing and [references/commands.md](references/commands.md) for production commands and [references/pg-ingest-troubleshooting.md](references/pg-ingest-troubleshooting.md) for PG diagnostics.
 

@@ -1,12 +1,30 @@
 # Package Contract
 
-`news-complete.json` has a professional top-level `title`, a compact `summary`, and exactly three levels in order 1, 2, 3.
+`news-complete.json` has a professional top-level `title`, a compact `summary`, one `category` code, and exactly three levels in order 1, 2, 3.
 
 - Title: aim for 6–8 words; never exceed 10, but prefer a compelling, clear fact over a word-count target. Lead with the most interesting verified part of the core event: an unusual action, vivid change, surprising contrast, meaningful scale, consequence, or human stake. State what happened in familiar ESL words. Keep a mechanism or approximate measurement when its combination with the event is the reason a reader would open the story; move only genuinely secondary details to the summary. Accuracy and intelligibility are hard gates, never excuses for clickbait or an empty teaser.
 - Summary: one compact sentence of 2–15 words. It must extend the title with the key fact, rather than repeat it or become a second lead paragraph.
 - Level 1: 100–120 words in 2–3 short paragraphs, 3 vocabulary items, 1 quiz.
 - Level 2: 150–180 words in 3–4 paragraphs, 4 vocabulary items, 2 quizzes.
 - Level 3: 180–220 words in 3–4 paragraphs, 5 vocabulary items, 3 quizzes.
+
+## News category
+
+Choose the category that best fits the story's main angle. Use the headline and summary to identify it, then check the reading when categories overlap. A story about instant noodle exports uses `business`, a look at everyday meals uses `lifestyle`, and a traditional food custom uses `culture`.
+
+| Code | Label | Coverage |
+| --- | --- | --- |
+| `technology` | 科技 | AI, computing, inventions, engineering, space and astronomy |
+| `nature` | 自然 | Animals, plants, ecosystems, climate, weather and natural disasters |
+| `health` | 健康 | Medicine, public health, nutrition and physical or mental well-being |
+| `business` | 财经 | Companies, industry, trade, prices, markets and the economy |
+| `society` | 社会 | Public affairs, law, education, demographics and social issues |
+| `culture` | 文化 | Arts, entertainment, language, history and traditions |
+| `travel` | 旅行 | Destinations, tourism, trips and passenger transport |
+| `lifestyle` | 生活 | Everyday routines, food and drink, hobbies, fashion and relationships |
+| `sports` | 体育 | Athletes, teams, competitions and sporting records |
+
+Store one code as a top-level string such as `"category": "technology"`. All three levels share it. The final `news-package.json` carries the code into PostgreSQL as the existing `category` key. Older archives can still be inspected or retried in their original form.
 
 ## Reading-level calibration
 
